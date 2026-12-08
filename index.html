@@ -132,6 +132,7 @@ details.opt{margin-top:14px}details.opt summary{cursor:pointer;font-weight:700;m
 .trans{display:flex;flex-direction:column;gap:2px;background:light-dark(#e9f7ef,#12301f);color:light-dark(#0f5132,#a7e3c0);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:10px}.trans b{font-size:15px}
 .steps{display:flex;gap:4px;margin:2px 0 10px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.d{background:#137a3e}.steps i.n{background:var(--red)}
 .prog{display:grid;grid-template-columns:66px 12px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.prog:last-child{border:0}.prog time{font-weight:700;color:var(--mute);font-size:13px}.prog .c{width:12px;height:12px;border-radius:50%}.prog.d{opacity:.55}.prog.n{background:var(--blue2);border-radius:10px;padding:8px 6px}
+.mini2{display:grid;grid-template-columns:30px minmax(0,1fr) 34px 40px 34px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.mini2:last-child{border:0}.mini2 .d{text-align:right;color:var(--mute)}.mini2 .p{text-align:right;font-weight:700}.mini2.pl{background:var(--blue2);border-radius:6px}.mini2 .pos{width:24px;height:24px;line-height:24px;font-size:12px}
 .sep{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:10px 0 2px}
 </style>
 </head>
@@ -1148,7 +1149,7 @@ function render() {
   const act = main ? view : 'menu';
   const nav = `<nav class="bnav" aria-label="Navigation principale">${BNAV.map(([k, l]) => `<button data-v="${k}" class="${act === k ? 'on' : ''}" ${act === k ? 'aria-current="page"' : ''}><i>${svgI(k)}</i>${l}</button>`).join('')}</nav>`;
   const liveOn = G.live && G.live.t < G.live.END && (G.live.ms.length || (G.live.picks && G.live.picks.length) || (G.live.show && G.live.show.length));
-  const pill = liveOn && view !== 'direct' ? `<button class="pri livepill" data-v="direct">● ${G.live.code === 'MER' ? 'Roue en cours' : 'Match en cours'} · retour au direct</button>` : '';
+  const pill = liveOn && view !== 'direct' && !(view === 'saison' && isSim(G.live)) ? `<button class="pri livepill" data-v="direct">● ${G.live.code === 'MER' ? 'Roue en cours' : 'Match en cours'} · retour au direct</button>` : '';
   app.innerHTML = head + `<main><div class="wrap">${VIEWS[view]()}</div></main>` + pill + nav;
 }
 const ABBR = { 'Paris SG': 'PSG', 'Marseille': 'OM', 'Lyon': 'OL', 'Paris FC': 'PFC', 'Le Havre': 'HAC', 'Le Mans': 'LMFC', 'Saint-Étienne': 'ASSE', 'Strasbourg': 'RCSA', 'Monaco': 'ASM', 'Lille': 'LOSC', 'Rennes': 'SRFC', 'Nantes': 'FCN', 'Toulouse': 'TFC', 'Auxerre': 'AJA', 'Lens': 'RCL', 'Nice': 'OGCN', 'Brest': 'SB29', 'Lorient': 'FCL', 'Angers': 'SCO', 'Metz': 'FCM', 'Montpellier': 'MHSC', 'Troyes': 'ESTAC' };
@@ -1182,6 +1183,21 @@ function progList() {
   });
   return `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Le programme</h2><span class="sp"></span><button class="lnk2" data-v="calendrier">Calendrier ›</button></div>${html}</section>`;
 }
+const isSim = (L) => L && L.ms && L.ms.length && L.code !== 'MER' && L.t < L.END;
+function simCard(L) {
+  const t = L.t, al = alertsUpTo(L, t).slice(-2);
+  const stage = t === 0 ? 'Avant-match' : t === L.HT ? 'Mi-temps' : clockLabel(L, t);
+  const rows = L.ms.map((m) => { const [x, y] = liveScore(m, t), g0 = goalsLine(L, m, 0, t), g1 = goalsLine(L, m, 1, t); return `<div class="res"><span>${esc(m.h)}${reds(m, t, 0) ? ' <span class="rc"></span>' : ''}</span><b>${x} - ${y}</b><span>${reds(m, t, 1) ? '<span class="rc"></span> ' : ''}${esc(m.a)}</span></div>${g0 || g1 ? `<div class="small mute" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 6px"><span>${g0}</span><span style="text-align:right">${g1}</span></div>` : ''}`; }).join('');
+  const btn = t < L.HT ? `<button class="pri" data-act="hh">▶ ${t === 0 ? '1re mi-temps' : 'Jusqu\'à la mi-temps'}</button>` : `<button class="pri" data-act="h2">▶ 2e mi-temps</button>`;
+  return `<section class="next"><div class="band" style="background:${COLC[L.code] || '#566079'}"><b>${esc(L.code === 'L1' ? 'Ligue 1 · ' + ordn(L.n) + ' journée' : COMP[L.code])}</b><span>${stage}</span></div><div class="small mute" style="font-weight:600;margin-bottom:6px">${esc(L.label)} · ${dayName(L.date)} ${dLong(L.date)}</div>${rows}${al.map((a) => `<p class="small" style="margin:8px 0 0;color:light-dark(#1f3fb5,#9db0ff);font-weight:600">${esc(a.txt)}</p>`).join('')}<div class="cta">${btn}<button class="sec" data-v="direct">En direct</button></div></section>`;
+}
+function homeTable() {
+  const L = G.live, lv = L && L.code === 'L1' && L.before && L.ms.length && L.t > 0;
+  const now = lv ? liveTableAt(L, Math.min(L.t, L.END)) : sortTable(), was = lv ? sortTableOf(L.before).map((r) => r.c) : null;
+  const pl = new Set(lv ? L.ms.flatMap((m) => [m.h, m.a]) : []), z = (i) => i < 3 ? 'z1' : i === 3 ? 'z2' : i === 4 ? 'z3' : i === 5 ? 'z4' : i === 15 ? 'z5' : i >= 16 ? 'z6' : '';
+  const sub = !lv ? '' : L.t < L.END ? 'En direct : si les scores restent comme ça. En surbrillance, les clubs qui jouent.' : 'Les flèches montrent l\'évolution sur ce dernier rendez-vous.';
+  return `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">${lv && L.t < L.END ? 'Classement en direct' : 'Classement'}</h2><span class="sp"></span><button class="lnk2" data-v="classement">Détails ›</button></div>${sub ? `<p class="small mute" style="margin:4px 0 6px">${sub}</p>` : ''}<div style="margin-top:6px">${now.map((r, i) => { const mv = was ? was.indexOf(r.c) - i : 0; return `<div class="mini2 ${pl.has(r.c) && L.t < L.END ? 'pl' : ''}"><span class="pos ${z(i)}">${i + 1}</span><button class="lnk" data-club="${esc(r.c)}" style="font-weight:600;text-decoration:none;padding-left:6px">${esc(r.c)}</button><span>${mv > 0 ? '<span class="up">▲' + mv + '</span>' : mv < 0 ? '<span class="dn">▼' + (-mv) + '</span>' : ''}</span><span class="d">${r.d > 0 ? '+' : ''}${r.d}</span><span class="p">${r.pts}</span></div>`; }).join('')}</div></section>`;
+}
 function nextCard() {
   if (G.ended) return `<section class="next"><span class="tag">Saison terminée</span><h2 style="margin:10px 0 4px">${esc(G.bilan.champ)} champion de France</h2><p class="small mute">Regarde le bilan, puis lance la saison suivante.</p><div class="cta"><button class="pri" data-act="next">Saison suivante</button><button class="sec" data-v="bilan">Le bilan</button></div></section>`;
   const st = cur(), single = st.code === 'L1' && st.idx.length === 1;
@@ -1190,7 +1206,7 @@ function nextCard() {
   else mid = `${st.code === 'L1' ? `<h2 style="margin:10px 0 4px">${st.idx.length} matchs en multiplex</h2>` : `<h2 style="margin:10px 0 4px">${esc(st.ev)}</h2>`}<div>${stepHTML(st, true)}</div>`;
   const sl = st.code === 'L1' ? slotsOf(st.n) : [], pos = sl.indexOf(st);
   const band = `<div class="band" style="background:${COLC[st.code] || '#566079'}"><b>${esc(st.code === 'L1' ? 'Ligue 1 · ' + ordn(st.n) + ' journée' : COMP[st.code])}</b><span>${st.code === 'L1' ? 'Match ' + (pos + 1) + '/' + sl.length + ' du week-end' : esc(dayName(st.date) + ' ' + dLong(st.date))}</span></div>${sl.length > 1 ? `<div class="steps" aria-hidden="true">${sl.map((_, k) => `<i class="${k < pos ? 'd' : k === pos ? 'n' : ''}"></i>`).join('')}</div>` : ''}`;
-  const btns = st.code === 'TREVE' ? '<button class="pri" data-act="quick">Passer la trêve</button>' : `<button class="pri" data-act="watch">▶ ${st.code === 'MER' ? 'Lancer la roue' : 'Regarder en direct'}</button><button class="sec" data-act="quick">${st.code === 'MER' ? 'Résultat' : single ? 'Résultat' : 'Résultats'}</button>`;
+  const btns = st.code === 'TREVE' ? '<button class="pri" data-act="quick">Passer la trêve</button>' : st.code === 'MER' ? '<button class="pri" data-act="watch">▶ Lancer la roue</button><button class="sec" data-act="quick">Résultat</button>' : `<button class="pri" data-act="watch">▶ Regarder en direct</button></div><div class="cta" style="margin-top:8px"><button class="sec" data-act="h1">1re mi-temps</button><button class="sec" data-act="quick">Score final</button>`;
   return `<div>${transNote(st)}<section class="next">${band}<div class="small mute" style="font-weight:600">À suivre · ${esc(st.code === 'L1' ? st.label + ' · ' : '')}${dayName(st.date)} ${dLong(st.date)}</div>${mid}<div class="cta">${btns}</div></section></div>`;
 }
 function tableHTML(limit) {
@@ -1205,10 +1221,9 @@ function statTable(title, list, col, val) {
 const VIEWS = {
   saison() {
     const L = G.live, top = sortTable().slice(0, 5);
-    const pv = G.sched[G.step - 1], recap = pv && pv.code === 'L1' && jDone(pv.n) && slotsOf(pv.n).slice(-1)[0] === pv;
-    return `<div class="grid">${nextCard()}${recap ? jrRecap(pv.n) : ''}${G.ended ? '' : progList()}
-    <section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Classement</h2><span class="sp"></span><button class="lnk2" data-v="classement">Tout voir ›</button></div><div style="margin-top:6px">${top.map((r, i) => `<div class="mini"><b style="color:${i < 3 ? 'light-dark(#1f3fb5,#9db0ff)' : i === 3 ? '#4f6fe0' : 'inherit'}">${i + 1}</b><button class="lnk" data-club="${esc(r.c)}" style="font-weight:600;text-decoration:none">${esc(r.c)}</button><span>${r.d > 0 ? '+' : ''}${r.d}</span><b>${r.pts}</b></div>`).join('')}</div></section>
-    ${L && !recap ? `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Dernier rendez-vous</h2><span class="sp"></span><button class="lnk2" data-v="direct">Revoir ›</button></div><p class="small mute" style="margin:4px 0 6px">${esc(L.code === 'L1' ? L.label + ' · J' + L.n : L.ev || L.label)} · ${dLong(L.date)}</p>${L.ms.slice(0, 6).map((m) => `<div class="res"><span>${esc(m.h)}</span><b>${m.x} - ${m.y}</b><span>${esc(m.a)}</span></div>`).join('') || '<p class="mute">' + esc(L.note || '') + '</p>'}</section>` : ''}
+    const sim = isSim(L), pv = G.sched[G.step - 1], recap = !sim && pv && pv.code === 'L1' && jDone(pv.n) && slotsOf(pv.n).slice(-1)[0] === pv;
+    return `<div class="grid">${sim ? simCard(L) : nextCard()}${homeTable()}${recap ? jrRecap(pv.n) : ''}${G.ended || sim ? '' : progList()}
+    ${L && !recap && !sim ? `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Dernier rendez-vous</h2><span class="sp"></span><button class="lnk2" data-v="direct">Revoir ›</button></div><p class="small mute" style="margin:4px 0 6px">${esc(L.code === 'L1' ? L.label + ' · J' + L.n : L.ev || L.label)} · ${dLong(L.date)}</p>${L.ms.slice(0, 6).map((m) => `<div class="res"><span>${esc(m.h)}</span><b>${m.x} - ${m.y}</b><span>${esc(m.a)}</span></div>`).join('') || '<p class="mute">' + esc(L.note || '') + '</p>'}</section>` : ''}
     <section class="card"><h2>Ce qu'il s'est passé</h2><div class="list small">${G.news.slice(0, 8).map((n) => `<div>${esc(n.t)}</div>`).join('') || '<div class="mute">La saison commence : lance le premier match.</div>'}</div></section></div>`;
   },
   menu() {
@@ -1362,6 +1377,9 @@ document.addEventListener('click', (ev) => {
   else if (a === 'del') { if (t.dataset.sure) delSlot(+t.dataset.n); else { t.dataset.sure = '1'; t.textContent = 'Confirmer l\'effacement'; } }
   else if (a === 'watch') guard(() => playStep(true));
   else if (a === 'quick') guard(() => playStep(false));
+  else if (a === 'h1') guard(() => { playStep(true); const L = G.live; L.t = isSim(L) ? L.HT : L.END; view = 'saison'; save(); render(); window.scrollTo(0, 0); });
+  else if (a === 'hh') { const L = G.live; if (L) { stopClock(); paused = true; L.t = L.HT; save(); render(); } }
+  else if (a === 'h2') { const L = G.live; if (L) { stopClock(); paused = true; L.t = L.END; save(); render(); } }
   else if (a === 'next') guard(() => nextSeason());
   else if (a === 'end') { if (G.live) { G.live.t = G.live.END; stopClock(); paused = true; render(); } }
   else if (a === 'go') { startClock(); renderLive(); }
