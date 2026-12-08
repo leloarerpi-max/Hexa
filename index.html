@@ -133,6 +133,7 @@ details.opt{margin-top:14px}details.opt summary{cursor:pointer;font-weight:700;m
 .steps{display:flex;gap:4px;margin:2px 0 10px}.steps i{flex:1;height:6px;border-radius:3px;background:var(--line)}.steps i.d{background:#137a3e}.steps i.n{background:var(--red)}
 .prog{display:grid;grid-template-columns:66px 12px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.prog:last-child{border:0}.prog time{font-weight:700;color:var(--mute);font-size:13px}.prog .c{width:12px;height:12px;border-radius:50%}.prog.d{opacity:.55}.prog.n{background:var(--blue2);border-radius:10px;padding:8px 6px}
 .mini2{display:grid;grid-template-columns:30px minmax(0,1fr) 34px 40px 34px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.mini2:last-child{border:0}.mini2 .d{text-align:right;color:var(--mute)}.mini2 .p{text-align:right;font-weight:700}.mini2.pl{background:var(--blue2);border-radius:6px}.mini2 .pos{width:24px;height:24px;line-height:24px;font-size:12px}
+.msb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 10px;border-radius:12px;background:var(--bg);margin:8px 0}.msb .h{font-weight:700;text-align:right;font-size:16px;line-height:1.2}.msb .a{font-weight:700;font-size:16px;line-height:1.2}.msb .s{font:800 28px/1 'Barlow Condensed',sans-serif;background:#0f172a;color:#fff;border-radius:9px;padding:7px 0;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}.msb small{color:var(--mute);font-size:12.5px;line-height:1.35}.msb small.h{text-align:right;font-weight:500}.msb small.a{font-weight:500}.msb .s.ft{background:#1f3fb5}.msb .gl2{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:6px}
 .sep{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:10px 0 2px}
 </style>
 </head>
@@ -1183,13 +1184,13 @@ function progList() {
   });
   return `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Le programme</h2><span class="sp"></span><button class="lnk2" data-v="calendrier">Calendrier ›</button></div>${html}</section>`;
 }
-const isSim = (L) => L && L.ms && L.ms.length && L.code !== 'MER' && L.t < L.END;
+const isSim = (L) => L && L.ms && L.ms.length && L.code !== 'MER' && (L.t < L.END || (L.hs && !L.ack));
 function simCard(L) {
   const t = L.t, al = alertsUpTo(L, t).slice(-2);
-  const stage = t === 0 ? 'Avant-match' : t === L.HT ? 'Mi-temps' : clockLabel(L, t);
-  const rows = L.ms.map((m) => { const [x, y] = liveScore(m, t), g0 = goalsLine(L, m, 0, t), g1 = goalsLine(L, m, 1, t); return `<div class="res"><span>${esc(m.h)}${reds(m, t, 0) ? ' <span class="rc"></span>' : ''}</span><b>${x} - ${y}</b><span>${reds(m, t, 1) ? '<span class="rc"></span> ' : ''}${esc(m.a)}</span></div>${g0 || g1 ? `<div class="small mute" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:2px 0 6px"><span>${g0}</span><span style="text-align:right">${g1}</span></div>` : ''}`; }).join('');
-  const btn = t < L.HT ? `<button class="pri" data-act="hh">▶ ${t === 0 ? '1re mi-temps' : 'Jusqu\'à la mi-temps'}</button>` : `<button class="pri" data-act="h2">▶ 2e mi-temps</button>`;
-  return `<section class="next"><div class="band" style="background:${COLC[L.code] || '#566079'}"><b>${esc(L.code === 'L1' ? 'Ligue 1 · ' + ordn(L.n) + ' journée' : COMP[L.code])}</b><span>${stage}</span></div><div class="small mute" style="font-weight:600;margin-bottom:6px">${esc(L.label)} · ${dayName(L.date)} ${dLong(L.date)}</div>${rows}${al.map((a) => `<p class="small" style="margin:8px 0 0;color:light-dark(#1f3fb5,#9db0ff);font-weight:600">${esc(a.txt)}</p>`).join('')}<div class="cta">${btn}<button class="sec" data-v="direct">En direct</button></div></section>`;
+  const done = t >= L.END, stage = done ? 'Terminé' : t === 0 ? 'Avant-match' : t === L.HT ? 'Mi-temps' : clockLabel(L, t);
+  const rows = L.ms.map((m) => { const [x, y] = liveScore(m, t), g0 = goalsLine(L, m, 0, t), g1 = goalsLine(L, m, 1, t), rc = (k) => k ? ' <span class="rc" title="exclusion"></span>'.repeat(k) : ''; return `<div class="msb"><span class="h">${esc(m.h)}${rc(reds(m, t, 0))}</span><span class="s ${done ? 'ft' : ''}">${x} - ${y}</span><span class="a">${rc(reds(m, t, 1)).trim()} ${esc(m.a)}</span>${g0 || g1 ? `<div class="gl2"><small>${g0}</small><small style="text-align:right">${g1}</small></div>` : ''}</div>`; }).join('');
+  const btn = done ? '<button class="pri" data-act="ack">Continuer ›</button>' : t < L.HT ? `<button class="pri" data-act="hh">▶ ${t === 0 ? '1re mi-temps' : 'Jusqu\'à la mi-temps'}</button>` : `<button class="pri" data-act="h2">▶ 2e mi-temps</button>`;
+  return `<section class="next"><div class="band" style="background:${COLC[L.code] || '#566079'}"><b>${esc(L.code === 'L1' ? 'Ligue 1 · ' + ordn(L.n) + ' journée' : COMP[L.code])}</b><span>${stage}</span></div><div class="small mute" style="font-weight:600;margin-bottom:6px">${esc(L.label)} · ${dayName(L.date)} ${dLong(L.date)}</div>${rows}${done ? (L.facts.length ? `<div class="list small" style="margin-top:8px">${L.facts.slice(0, 4).map((f) => `<div>${esc(f)}</div>`).join('')}</div>` : '') : al.map((a) => `<p class="small" style="margin:8px 0 0;color:light-dark(#1f3fb5,#9db0ff);font-weight:600">${esc(a.txt)}</p>`).join('')}<div class="cta">${btn}<button class="sec" data-v="direct">${done ? 'Le détail' : 'En direct'}</button></div></section>`;
 }
 function homeTable() {
   const L = G.live, lv = L && L.code === 'L1' && L.before && L.ms.length && L.t > 0;
@@ -1377,9 +1378,10 @@ document.addEventListener('click', (ev) => {
   else if (a === 'del') { if (t.dataset.sure) delSlot(+t.dataset.n); else { t.dataset.sure = '1'; t.textContent = 'Confirmer l\'effacement'; } }
   else if (a === 'watch') guard(() => playStep(true));
   else if (a === 'quick') guard(() => playStep(false));
-  else if (a === 'h1') guard(() => { playStep(true); const L = G.live; L.t = isSim(L) ? L.HT : L.END; view = 'saison'; save(); render(); window.scrollTo(0, 0); });
+  else if (a === 'h1') guard(() => { playStep(true); const L = G.live; L.hs = 1; L.t = isSim(L) ? L.HT : L.END; view = 'saison'; save(); render(); window.scrollTo(0, 0); });
   else if (a === 'hh') { const L = G.live; if (L) { stopClock(); paused = true; L.t = L.HT; save(); render(); } }
-  else if (a === 'h2') { const L = G.live; if (L) { stopClock(); paused = true; L.t = L.END; save(); render(); } }
+  else if (a === 'h2') { const L = G.live; if (L) { stopClock(); paused = true; L.hs = 1; L.t = L.END; save(); render(); } }
+  else if (a === 'ack') { if (G.live) G.live.ack = 1; render(); window.scrollTo(0, 0); }
   else if (a === 'next') guard(() => nextSeason());
   else if (a === 'end') { if (G.live) { G.live.t = G.live.END; stopClock(); paused = true; render(); } }
   else if (a === 'go') { startClock(); renderLive(); }
