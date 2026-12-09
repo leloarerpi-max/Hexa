@@ -27,7 +27,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 select,input,textarea{min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px}
 .top{background:var(--blue);color:#fff;padding:18px max(4vw,14px) 0;position:relative}
 .top::after{content:"";display:block;height:6px;margin:16px calc(-1*max(4vw,14px)) 0;background:linear-gradient(90deg,#1f3fb5 0 33.3%,#fff 33.3% 66.6%,var(--red) 66.6%)}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{max-width:1560px;margin:0 auto}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{flex:1}
 .kick{font-size:14px;opacity:.85}
@@ -134,6 +134,7 @@ details.opt{margin-top:14px}details.opt summary{cursor:pointer;font-weight:700;m
 .prog{display:grid;grid-template-columns:66px 12px minmax(0,1fr);gap:4px 10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.prog:last-child{border:0}.prog time{font-weight:700;color:var(--mute);font-size:13px}.prog .c{width:12px;height:12px;border-radius:50%}.prog.d{opacity:.55}.prog.n{background:var(--blue2);border-radius:10px;padding:8px 6px}
 .mini2{display:grid;grid-template-columns:30px minmax(0,1fr) 34px 40px 34px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px}.mini2:last-child{border:0}.mini2 .d{text-align:right;color:var(--mute)}.mini2 .p{text-align:right;font-weight:700}.mini2.pl{background:var(--blue2);border-radius:6px}.mini2 .pos{width:24px;height:24px;line-height:24px;font-size:12px}
 .msb{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:6px 10px;align-items:center;padding:12px 10px;border-radius:12px;background:var(--bg);margin:8px 0}.msb .h{font-weight:700;text-align:right;font-size:16px;line-height:1.2}.msb .a{font-weight:700;font-size:16px;line-height:1.2}.msb .s{font:800 28px/1 'Barlow Condensed',sans-serif;background:#0f172a;color:#fff;border-radius:9px;padding:7px 0;min-width:70px;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.02em}.msb small{color:var(--mute);font-size:12.5px;line-height:1.35}.msb small.h{text-align:right;font-weight:500}.msb small.a{font-weight:500}.msb .s.ft{background:#1f3fb5}.msb .gl2{grid-column:1/-1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;border-top:1px solid var(--line);padding-top:6px}
+.home{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);align-items:start}.home>.col{display:grid;gap:16px;align-content:start;min-width:0}@media(min-width:860px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}.home>.col:nth-child(3){grid-column:1/-1;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}}@media(min-width:1280px){.home{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1fr)}.home>.col:nth-child(3){grid-column:auto;grid-template-columns:minmax(0,1fr)}}
 .sep{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);padding:10px 0 2px}
 </style>
 </head>
@@ -1202,9 +1203,9 @@ function ecLive(L, t) {
 }
 const isEcLive = (L) => L && L.md && G.ec && G.ec[L.code] && !G.ec[L.code].legacy && L.others.every((o) => o.gl);
 const EZ = (i) => i < 8 ? '#137a3e' : i < 24 ? '#1f3fb5' : 'var(--line)';
-function ecTableHTML(code, rows, hi, was) {
+function ecTableHTML(code, rows, hi, was, nolg) {
   const fr = (c) => G.eu[c] && G.eu[c].comp === code;
-  return `<div class="scroll"><table><thead><tr><th>#</th><th>Club</th>${was ? '<th></th>' : ''}<th class="n">J</th><th class="n">Diff</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r, i) => { const mv = was ? was.indexOf(r.c) - i : 0; return `<tr class="${fr(r.c) || (hi && hi.has(r.c)) ? 'me' : ''}"><td><span class="pos" style="background:${EZ(i)};color:${i < 24 ? '#fff' : 'inherit'}">${i + 1}</span></td><td>${esc(r.c)}${FCL[r.c] ? ` <span class="small mute hide-s">${esc(FCL[r.c])}</span>` : ''}</td>${was ? `<td>${mv > 0 ? '<span class="up">▲' + mv + '</span>' : mv < 0 ? '<span class="dn">▼' + (-mv) + '</span>' : ''}</td>` : ''}<td class="n">${r.j}</td><td class="n">${r.d > 0 ? '+' : ''}${r.d}</td><td class="n"><b>${r.pts}</b></td></tr>`; }).join('')}</tbody></table></div><div class="zl"><span><i style="background:#137a3e"></i>1 à 8 : qualifiés pour les 8es</span><span><i style="background:#1f3fb5"></i>9 à 24 : barrages</span><span><i style="background:var(--line)"></i>25 à 36 : éliminés</span></div>`;
+  return `<div class="scroll"><table><thead><tr><th>#</th><th>Club</th>${was ? '<th></th>' : ''}<th class="n">J</th><th class="n">Diff</th><th class="n">Pts</th></tr></thead><tbody>${rows.map((r, i) => { const mv = was ? was.indexOf(r.c) - i : 0; return `<tr class="${fr(r.c) || (hi && hi.has(r.c)) ? 'me' : ''}"><td><span class="pos" style="background:${EZ(i)};color:${i < 24 ? '#fff' : 'inherit'}">${i + 1}</span></td><td>${esc(r.c)}${FCL[r.c] && !nolg ? ` <span class="small mute hide-s">${esc(FCL[r.c])}</span>` : ''}</td>${was ? `<td>${mv > 0 ? '<span class="up">▲' + mv + '</span>' : mv < 0 ? '<span class="dn">▼' + (-mv) + '</span>' : ''}</td>` : ''}<td class="n">${r.j}</td><td class="n">${r.d > 0 ? '+' : ''}${r.d}</td><td class="n"><b>${r.pts}</b></td></tr>`; }).join('')}</tbody></table></div><div class="zl"><span><i style="background:#137a3e"></i>1 à 8 : qualifiés pour les 8es</span><span><i style="background:#1f3fb5"></i>9 à 24 : barrages</span><span><i style="background:var(--line)"></i>25 à 36 : éliminés</span></div>`;
 }
 
 /* ---------- La roue du mercato ---------- */
@@ -1369,7 +1370,7 @@ function simCard(L) {
 }
 function homeTable() {
   const L0 = G.live;
-  if (isEcLive(L0) && L0.t > 0) { const v = ecLive(L0, Math.min(L0.t, L0.END)), on = L0.t < L0.END; return `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">${{ LDC: 'Champions', LE: 'Europa', LCO: 'Conférence' }[L0.code]} · ${on ? 'en direct' : 'classement'}</h2><span class="sp"></span><button class="lnk2" data-v="europe">Détails ›</button></div><p class="small mute" style="margin:4px 0 6px">${on ? 'Phase de ligue, ' + L0.md + (L0.md === 1 ? 're' : 'e') + ' journée : si les scores restent comme ça. En surbrillance, les clubs français.' : 'Après la ' + L0.md + (L0.md === 1 ? 're' : 'e') + ' journée. Les flèches montrent l\'évolution sur la soirée.'}</p>${ecTableHTML(L0.code, v.rows, null, v.was)}</section>`; }
+  if (isEcLive(L0) && L0.t > 0) { const v = ecLive(L0, Math.min(L0.t, L0.END)), on = L0.t < L0.END; return `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">${{ LDC: 'Champions', LE: 'Europa', LCO: 'Conférence' }[L0.code]} · ${on ? 'en direct' : 'classement'}</h2><span class="sp"></span><button class="lnk2" data-v="europe">Détails ›</button></div><p class="small mute" style="margin:4px 0 6px">${on ? 'Phase de ligue, ' + L0.md + (L0.md === 1 ? 're' : 'e') + ' journée : si les scores restent comme ça. En surbrillance, les clubs français.' : 'Après la ' + L0.md + (L0.md === 1 ? 're' : 'e') + ' journée. Les flèches montrent l\'évolution sur la soirée.'}</p>${ecTableHTML(L0.code, v.rows, null, v.was, true)}</section>`; }
   const L = G.live, lv = L && L.code === 'L1' && L.before && L.ms.length && L.t > 0;
   const now = lv ? liveTableAt(L, Math.min(L.t, L.END)) : sortTable(), was = lv ? sortTableOf(L.before).map((r) => r.c) : null;
   const pl = new Set(lv ? L.ms.flatMap((m) => [m.h, m.a]) : []), z = (i) => i < 3 ? 'z1' : i === 3 ? 'z2' : i === 4 ? 'z3' : i === 5 ? 'z4' : i === 15 ? 'z5' : i >= 16 ? 'z6' : '';
@@ -1400,9 +1401,9 @@ const VIEWS = {
   saison() {
     const L = G.live, top = sortTable().slice(0, 5);
     const sim = isSim(L), pv = G.sched[G.step - 1], recap = !sim && pv && pv.code === 'L1' && jDone(pv.n) && slotsOf(pv.n).slice(-1)[0] === pv;
-    return `<div class="grid">${sim ? simCard(L) : nextCard()}${homeTable()}${recap ? jrRecap(pv.n) : ''}${G.ended || sim ? '' : progList()}
+    return `<div class="home"><div class="col">${sim ? simCard(L) : nextCard()}${recap ? jrRecap(pv.n) : ''}</div><div class="col">${homeTable()}</div><div class="col">${G.ended || sim ? '' : progList()}
     ${L && !recap && !sim ? `<section class="card"><div class="row" style="flex-wrap:nowrap"><h2 style="margin:0;font-size:21px">Dernier rendez-vous</h2><span class="sp"></span><button class="lnk2" data-v="direct">Revoir ›</button></div><p class="small mute" style="margin:4px 0 6px">${esc(L.code === 'L1' ? L.label + ' · J' + L.n : L.ev || L.label)} · ${dLong(L.date)}</p>${L.ms.slice(0, 6).map((m) => `<div class="res"><span>${esc(m.h)}</span><b>${m.x} - ${m.y}</b><span>${esc(m.a)}</span></div>`).join('') || '<p class="mute">' + esc(L.note || '') + '</p>'}</section>` : ''}
-    <section class="card"><h2>Ce qu'il s'est passé</h2><div class="list small">${G.news.slice(0, 8).map((n) => `<div>${esc(n.t)}</div>`).join('') || '<div class="mute">La saison commence : lance le premier match.</div>'}</div></section></div>`;
+    <section class="card"><h2>Ce qu'il s'est passé</h2><div class="list small">${G.news.slice(0, 8).map((n) => `<div>${esc(n.t)}</div>`).join('') || '<div class="mute">La saison commence : lance le premier match.</div>'}</div></section></div></div>`;
   },
   menu() {
     const t = (k, d, col) => `<button class="tile" data-v="${k}"><i style="background:${col}">${svgI(k, 20)}</i><b>${TITLES[k]}</b><span>${d}</span></button>`;
